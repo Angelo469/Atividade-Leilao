@@ -2,6 +2,7 @@ import java.sql.PreparedStatement;
 import java.sql.Connection;
 import javax.swing.JOptionPane;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
 
 public class ProdutosDAO {
@@ -11,11 +12,10 @@ public class ProdutosDAO {
     ResultSet resultset;
     ArrayList<ProdutosDTO> listagem = new ArrayList<>();
     
+    // Seu método de cadastro que já está funcionando 100%
     public void cadastrarProduto (ProdutosDTO produto){
         
         conn = new conectaDAO().connectDB();
-        
-        // CORRIGIDO: De 'INSET' para 'INSERT'
         String sql = "INSERT INTO produtos (nome, valor, status) VALUES (?, ?, ?)";
         
         try {
@@ -26,7 +26,6 @@ public class ProdutosDAO {
             
             prep.execute();
             
-            // CORRIGIDO: De 'Cadrastro' para 'Cadastro'
             JOptionPane.showMessageDialog(null, "Cadastro realizado com sucesso!");
     
         } catch (Exception e) {
@@ -34,7 +33,33 @@ public class ProdutosDAO {
         }
     }
     
+    // O método de listagem atualizado e corrigido para buscar do MySQL
     public ArrayList<ProdutosDTO> listarProdutos(){
+        String sql = "SELECT * FROM produtos";
+        
+        try {
+            conn = new conectaDAO().connectDB();
+            prep = conn.prepareStatement(sql);
+            resultset = prep.executeQuery();
+            
+            // Limpa a lista antes de preencher para não duplicar dados
+            listagem.clear(); 
+            
+            while (resultset.next()) {
+                ProdutosDTO produto = new ProdutosDTO();
+                
+                produto.setId(resultset.getInt("id"));
+                produto.setNome(resultset.getString("nome"));
+                produto.setValor(resultset.getInt("valor"));
+                produto.setStatus(resultset.getString("status"));
+                
+                listagem.add(produto);
+            }
+            
+        } catch (SQLException erro) {
+            JOptionPane.showMessageDialog(null, "Erro ao listar produtos no DAO: " + erro.getMessage());
+        }
+        
         return listagem;
     }
 }
