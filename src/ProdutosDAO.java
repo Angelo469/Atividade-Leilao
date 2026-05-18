@@ -2,6 +2,7 @@ import java.sql.PreparedStatement;
 import java.sql.Connection;
 import javax.swing.JOptionPane;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
 
 public class ProdutosDAO {
@@ -11,11 +12,10 @@ public class ProdutosDAO {
     ResultSet resultset;
     ArrayList<ProdutosDTO> listagem = new ArrayList<>();
     
+   
     public void cadastrarProduto (ProdutosDTO produto){
         
         conn = new conectaDAO().connectDB();
-        
-        // CORRIGIDO: De 'INSET' para 'INSERT'
         String sql = "INSERT INTO produtos (nome, valor, status) VALUES (?, ?, ?)";
         
         try {
@@ -26,7 +26,6 @@ public class ProdutosDAO {
             
             prep.execute();
             
-            // CORRIGIDO: De 'Cadrastro' para 'Cadastro'
             JOptionPane.showMessageDialog(null, "Cadastro realizado com sucesso!");
     
         } catch (Exception e) {
@@ -34,7 +33,80 @@ public class ProdutosDAO {
         }
     }
     
+ 
     public ArrayList<ProdutosDTO> listarProdutos(){
+        String sql = "SELECT * FROM produtos";
+        
+        try {
+            conn = new conectaDAO().connectDB();
+            prep = conn.prepareStatement(sql);
+            resultset = prep.executeQuery();
+            
+            listagem.clear(); 
+            
+            while (resultset.next()) {
+                ProdutosDTO produto = new ProdutosDTO();
+                
+                produto.setId(resultset.getInt("id"));
+                produto.setNome(resultset.getString("nome"));
+                produto.setValor(resultset.getInt("valor"));
+                produto.setStatus(resultset.getString("status"));
+                
+                listagem.add(produto);
+            }
+            
+        } catch (SQLException erro) {
+            JOptionPane.showMessageDialog(null, "Erro ao listar produtos no DAO: " + erro.getMessage());
+        }
+        
+        return listagem;
+    }
+
+
+    public void venderProduto(int id) {
+        String sql = "UPDATE produtos SET status = 'vendido' WHERE id = ?";
+        
+        try {
+           
+            conn = new conectaDAO().connectDB();
+            prep = conn.prepareStatement(sql);
+            prep.setInt(1, id);
+            
+            prep.executeUpdate();
+            
+            JOptionPane.showMessageDialog(null, "Produto vendido com sucesso!");
+            
+        } catch (SQLException erro) {
+           
+            JOptionPane.showMessageDialog(null, "ERRO ao vender produto no DAO: " + erro.getMessage());
+        }      
+    }
+
+    
+    public ArrayList<ProdutosDTO> ListarProdutosVendidos() {
+        String sql = "SELECT * FROM produtos WHERE status = 'vendido'";
+        
+        try {
+   
+            conn = new conectaDAO().connectDB();
+            prep = conn.prepareStatement(sql);
+            resultset = prep.executeQuery();
+            
+            listagem.clear();
+            
+            while (resultset.next()){
+                ProdutosDTO produto = new ProdutosDTO();
+                
+                produto.setId(resultset.getInt("id"));
+                produto.setNome(resultset.getString("nome"));
+                produto.setValor(resultset.getInt("valor"));
+                produto.setStatus(resultset.getString("status"));
+                
+                listagem.add(produto);
+            }
+        } catch (SQLException erro) {
+            JOptionPane.showMessageDialog(null, "Erro ao listar vendas no DAO: " + erro.getMessage());
+        }
         return listagem;
     }
 }
